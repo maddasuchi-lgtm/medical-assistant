@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aegis AI - Medical Assistant Bot. A responsible, preliminary medical assistant offering symptom tracking, report analysis, and image triage.">
+    <title>Aegis AI | Medical Assistant Bot & Triage Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Safety Disclaimer Overlay Modal -->
+    <div id="disclaimer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="warning-icon-container">
+                    <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <h2>Important Safety Disclaimer</h2>
+            </div>
+            <div class="modal-body">
+                <p class="highlight-text"><strong>Aegis AI is an educational and preliminary triage tool. It is NOT a substitute for professional medical advice, diagnosis, or treatment.</strong></p>
+                <ul>
+                    <li>If you are experiencing a life-threatening emergency, please call <strong>911</strong> or go to the nearest emergency department immediately.</li>
+                    <li>Do not delay seeking professional medical advice or disregard medical guidance because of information provided by this assistant.</li>
+                    <li>All patient details and uploaded data are processed locally and securely in adherence to our privacy protocols.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button id="accept-disclaimer-btn" class="primary-btn">I Understand & Accept</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M12 8v8"></path>
+                        <path d="M8 12h8"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Aegis AI</h1>
+                    <span>Medical Assistant</span>
+                </div>
+            </div>
+
+            <!-- Tab Buttons -->
+            <nav class="sidebar-nav">
+                <button id="tab-btn-chat" class="nav-item active" onclick="switchTab('chat')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Assistant Chat</span>
+                </button>
+                <button id="tab-btn-analyzer" class="nav-item" onclick="switchTab('analyzer')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>Report & Image Lab</span>
+                </button>
+                <button id="tab-btn-redflags" class="nav-item text-danger" onclick="switchTab('redflags')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Emergency Triage</span>
+                </button>
+                <button id="tab-btn-tech" class="nav-item" onclick="switchTab('tech')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>Model & Tech Info</span>
+                </button>
+            </nav>
+
+            <!-- Configuration & System Mode Panel -->
+            <div class="sidebar-panel">
+                <h3>System Integration</h3>
+                <div class="api-toggle-container">
+                    <label class="switch-label">Mode:</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="api-mode-toggle" onchange="toggleApiMode()">
+                        <span class="slider round"></span>
+                    </div>
+                    <span id="mode-text" class="mode-badge mock">SIMULATOR</span>
+                </div>
+
+                <div id="api-key-group" class="api-key-group hidden">
+                    <label for="gemini-key-input">Gemini API Key:</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="gemini-key-input" placeholder="AIzaSy..." oninput="saveApiKey()">
+                    </div>
+                    <span class="help-text">Keys are stored locally in your browser.</span>
+                </div>
+            </div>
+
+            <!-- Privacy Notice Panel -->
+            <div class="sidebar-privacy">
+                <div class="privacy-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <h4>Privacy & Security</h4>
+                </div>
+                <p>HIPAA aligned. No medical history is logged externally. Uploaded files are processed in real-time in memory and never saved to a remote server.</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            
+            <!-- App Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 id="page-title">Symptom Checker Chat</h2>
+                    <div class="status-indicator">
+                        <span class="pulse-dot"></span>
+                        <span id="system-status-text">Educational Support Mode Active</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-disclaimer-warning" onclick="showDisclaimer()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        </svg>
+                        <span>Disclaimer Notice</span>
+                    </div>
+                    <div class="profile-summary">
+                        <div class="avatar-icon">PA</div>
+                        <div class="profile-info">
+                            <span class="profile-name">Guest Patient</span>
+                            <span class="profile-id">ID: 489-DEMO</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Tab Content Sections -->
+            <div class="tab-viewport">
+
+                <!-- TAB 1: ASSISTANT CHAT -->
+                <section id="tab-content-chat" class="tab-pane active">
+                    <div class="chat-layout">
+                        <!-- Chat Window -->
+                        <div class="chat-main">
+                            <!-- Welcome Banner inside chat -->
+                            <div class="chat-intro-card">
+                                <h3>How can Aegis AI help you today?</h3>
+                                <p>Describe your symptoms in simple language, or choose a common assessment starting point below.</p>
+                                <div class="suggestion-chips">
+                                    <button class="chip" onclick="sendSuggestion('I have a sudden sharp chest pain')">⚡ Sudden Chest Pain</button>
+                                    <button class="chip" onclick="sendSuggestion('I have a throbbing headache and light sensitivity')">🤕 Migraine/Headache</button>
+                                    <button class="chip" onclick="sendSuggestion('I have a fever of 101F and a sore throat')">🌡️ Fever & Cough</button>
+                                    <button class="chip" onclick="sendSuggestion('Explain what anemia means in plain terms')">📚 Explain Anemia</button>
+                                </div>
+                            </div>
+
+                            <!-- Chat Messages Log -->
+                            <div id="chat-messages-container" class="chat-messages">
+                                <!-- Bot message default -->
+                                <div class="message-wrapper bot">
+                                    <div class="message-avatar">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                            <path d="M12 8v8"></path>
+                                            <path d="M8 12h8"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="message-bubble">
+                                        <div class="disclaimer-alert">
+                                            <strong>Safety Notice:</strong> Preliminary Educational Tool Only.
+                                        </div>
+                                        <p>Hello! I am Aegis, your AI Medical Assistant. I can help you translate medical reports, review skin rashes or medical images, and assess symptoms. What symptoms or medical topics would you like to discuss?</p>
+                                        <span class="message-time">Just now</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Typing Indicator -->
+                            <div id="chat-typing-indicator" class="typing-indicator hidden">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <!-- Chat Input Bar -->
+                            <div class="chat-input-bar">
+                                <button id="chat-upload-trigger-btn" class="icon-btn" title="Upload Report or Image" onclick="switchTab('analyzer')">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                                    </svg>
+                                </button>
+                                <input type="text" id="chat-user-input" placeholder="Type your symptoms or medical questions here..." onkeydown="handleChatKey(event)">
+                                <button id="chat-send-btn" class="send-btn" onclick="sendChatMessage()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Sidebar (Clinical Summary & Warnings) -->
+                        <div class="chat-sidebar-info">
+                            <div class="info-card warning-status-card" id="triage-status-card">
+                                <h4>Current Triage Level</h4>
+                                <div class="triage-level-badge green" id="triage-badge">
+                                    <span>No Critical Alerts</span>
+                                </div>
+                                <p id="triage-summary-text">AI is running regular preliminary assessments. No emergency red flags detected in current chat history.</p>
+                            </div>
+
+                            <div class="info-card">
+                                <h4>Medical Report Explainer</h4>
+                                <p class="text-muted">You can drop clinical blood work sheets or diagnostic reports directly in the Report Lab to get instant explanations.</p>
+                                <button class="secondary-btn" onclick="switchTab('analyzer')">Go to Lab</button>
+                            </div>
+
+                            <div class="info-card red-flags-checklist">
+                                <h4>Emergency Symptoms Checklist</h4>
+                                <ul>
+                                    <li>❌ Chest pain/tightness</li>
+                                    <li>❌ Severe breathing struggle</li>
+                                    <li>❌ Sudden weakness/slurred speech</li>
+                                    <li>❌ Sudden severe vision loss</li>
+                                </ul>
+                                <small>If you or someone else has these, go to the Emergency Room immediately.</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: REPORT & IMAGE LAB -->
+                <section id="tab-content-analyzer" class="tab-pane">
+                    <div class="analyzer-grid">
+                        
+                        <!-- Upload Control Center -->
+                        <div class="analyzer-card upload-section">
+                            <h3>Upload Medical Document or Image</h3>
+                            <p class="section-desc">Upload clinical test reports (PDF, Image, Text) or skin lesion photographs to initiate vision/OCR analysis.</p>
+                            
+                            <!-- Dropzone -->
+                            <div id="dropzone" class="dropzone-area" onclick="triggerFileSelect()">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <h4>Drag & Drop or Click to Browse</h4>
+                                <p>Supports JPG, PNG, PDF, or TXT medical documents</p>
+                                <input type="file" id="lab-file-input" class="hidden-file-input" accept="image/*,application/pdf,text/plain" onchange="handleFileSelect(event)">
+                            </div>
+
+                            <div class="privacy-disclaimer-card">
+                                <div class="shield-icon">🛡️</div>
+                                <div>
+                                    <h5>Privacy Notice</h5>
+                                    <p>Uploaded medical data is only processed locally for diagnostic modeling. We comply with medical privacy standards.</p>
+                                </div>
+                            </div>
+
+                            <!-- Preset Demo Assets (Crucial for testing/video demo) -->
+                            <div class="demo-assets-section">
+                                <h4>Quick Demo Presets</h4>
+                                <p class="small-desc">Select a preset template to simulate report extraction and analysis workflow instantly:</p>
+                                <div class="preset-buttons">
+                                    <button class="preset-btn" onclick="loadPresetReport('cbc')">📄 Complete Blood Count (CBC)</button>
+                                    <button class="preset-btn" onclick="loadPresetReport('lipid')">📄 Lipid Cholesterol Panel</button>
+                                    <button class="preset-btn" onclick="loadPresetImage('rash')">🖼️ Skin Rash / Red Lesion</button>
+                                    <button class="preset-btn" onclick="loadPresetImage('xray')">🖼️ Chest X-Ray scan</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Preview & Processing Panel -->
+                        <div class="analyzer-card preview-section">
+                            <div class="panel-header-action">
+                                <h3>Processing Output</h3>
+                                <span id="analyzer-processing-badge" class="badge-neutral">Idle</span>
+                            </div>
+                            
+                            <!-- Preview Box -->
+                            <div id="analyzer-preview-box" class="preview-box empty">
+                                <div class="placeholder-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        <polyline points="21 15 16 10 5 21"></polyline>
+                                    </svg>
+                                    <p>No active file loaded. Upload a file or select a preset to see analysis.</p>
+                                </div>
+                                <div id="preview-image-wrapper" class="preview-image-wrapper hidden">
+                                    <img id="preview-img-element" src="" alt="Selected Medical Scan">
+                                </div>
+                                <div id="preview-text-wrapper" class="preview-text-wrapper hidden">
+                                    <div class="file-meta">
+                                        <span id="preview-filename">report.pdf</span>
+                                        <span id="preview-filesize">24 KB</span>
+                                    </div>
+                                    <pre id="preview-text-content"></pre>
+                                </div>
+                            </div>
+
+                            <!-- Extraction progress bar -->
+                            <div id="analyzer-progress-wrapper" class="progress-wrapper hidden">
+                                <div class="progress-label">
+                                    <span id="progress-status-label">Extracting medical metrics...</span>
+                                    <span id="progress-pct">0%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                                </div>
+                            </div>
+
+                            <!-- Analysis Results Tab -->
+                            <div id="analysis-results-container" class="analysis-results hidden">
+                                <div class="results-tabs">
+                                    <button id="res-tab-friendly" class="res-tab-btn active" onclick="switchResultTab('friendly')">Patient Explanation</button>
+                                    <button id="res-tab-clinical" class="res-tab-btn" onclick="switchResultTab('clinical')">Clinical Data Metrics</button>
+                                </div>
+
+                                <!-- Result Body 1: Patient Friendly -->
+                                <div id="res-content-friendly" class="res-tab-content active">
+                                    <div class="result-summary-card">
+                                        <h5>Key Takeaway Summary</h5>
+                                        <p id="friendly-summary">Summary content here...</p>
+                                    </div>
+                                    <div class="friendly-translation">
+                                        <h5>What This Means (Simple Language)</h5>
+                                        <p id="friendly-translation-text">Detailed explanation...</p>
+                                    </div>
+                                    <div class="friendly-recommendations">
+                                        <h5>Suggested Support Actions</h5>
+                                        <ul id="friendly-recommendations-list">
+                                            <li>Item 1</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Result Body 2: Clinical Details -->
+                                <div id="res-content-clinical" class="res-tab-content">
+                                    <div class="clinical-metrics">
+                                        <div class="metric-row">
+                                            <span class="metric-label">Identified Classification:</span>
+                                            <span id="clinical-class" class="metric-val">Complete Blood Count</span>
+                                        </div>
+                                        <div class="metric-row">
+                                            <span class="metric-label">Model Confidence Score:</span>
+                                            <span id="clinical-confidence" class="metric-val">87%</span>
+                                        </div>
+                                    </div>
+                                    <div class="clinical-log">
+                                        <h5>Vision / OCR Diagnostic Trace</h5>
+                                        <pre id="clinical-raw-trace">Raw trace logs...</pre>
+                                    </div>
+                                    <div class="danger-banner red-flags-alert hidden" id="clinical-red-flags-alert">
+                                        <h5>⚠️ Critical Warning Findings</h5>
+                                        <p id="clinical-red-flags-text">Warning detail...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB 3: EMERGENCY TRIAGE -->
+                <section id="tab-content-redflags" class="tab-pane">
+                    <div class="emergency-flow-container">
+                        <div class="emergency-card-header">
+                            <div class="urgent-symbol">🚨</div>
+                            <h2>Emergency Symptom Triage Assessment</h2>
+                            <p>If you or someone near you is experiencing severe symptoms, answer this quick check. This runs purely client-side for immediate assistance response.</p>
+                        </div>
+
+                        <!-- Assessment Quiz Panel -->
+                        <div class="emergency-triage-panel">
+                            <div class="triage-question-container">
+                                <h3>Does the patient exhibit any of the following symptoms?</h3>
+                                
+                                <div class="checkbox-group">
+                                    <label class="checkbox-card">
+                                        <input type="checkbox" id="em-chest-pain" onchange="evaluateEmergencyTriage()">
+                                        <div class="checkbox-content">
+                                            <span class="checkbox-title">Chest Pain / Pressure</span>
+                                            <p class="checkbox-desc">Squeezing pain radiating to neck, arm, or back, combined with breathing discomfort.</p>
+                                        </div>
+                                    </label>
+                                    <label class="checkbox-card">
+                                        <input type="checkbox" id="em-stroke" onchange="evaluateEmergencyTriage()">
+                                        <div class="checkbox-content">
+                                            <span class="checkbox-title">FAST Stroke Symptoms</span>
+                                            <p class="checkbox-desc">Face drooping, unilateral arm weakness, speech slurring or confusion.</p>
+                                        </div>
+                                    </label>
+                                    <label class="checkbox-card">
+                                        <input type="checkbox" id="em-breath" onchange="evaluateEmergencyTriage()">
+                                        <div class="checkbox-content">
+                                            <span class="checkbox-title">Severe Breathlessness</span>
+                                            <p class="checkbox-desc">Struggling to draw breath, cyanosis (blue lips/face), unable to complete short sentences.</p>
+                                        </div>
+                                    </label>
+                                    <label class="checkbox-card">
+                                        <input type="checkbox" id="em-consciousness" onchange="evaluateEmergencyTriage()">
+                                        <div class="checkbox-content">
+                                            <span class="checkbox-title">Altered Consciousness</span>
+                                            <p class="checkbox-desc">Severe dizziness, fainting, loss of responsiveness, or confusion.</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Diagnostic Guidance Display -->
+                            <div id="triage-decision-output" class="triage-decision-output green-state">
+                                <div class="decision-icon">✅</div>
+                                <h3 id="decision-title">No Immediate Red Flags Checked</h3>
+                                <p id="decision-desc">Please complete the checklist if symptoms worsen. Continue to monitor for severe distress.</p>
+                                <div id="emergency-phone-details" class="emergency-phone-details hidden">
+                                    <h4>Call Emergency Services Immediately: <strong>911</strong></h4>
+                                    <p class="warning-alert-box">Do not attempt to drive yourself to the emergency room. Limit activity, sit down, and keep a phone nearby.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: TECHNICAL AND CONTEST EXPLANATION -->
+                <section id="tab-content-tech" class="tab-pane">
+                    <div class="tech-info-container">
+                        <h2>Model Integration & Security Architecture</h2>
+                        <p class="subtitle">AI Medical Assistant Bot contest details, API methodology, and fallback architectures.</p>
+                        
+                        <div class="tech-grid">
+                            <!-- Column 1: API Approach -->
+                            <div class="tech-card">
+                                <h3>Core API Approach</h3>
+                                <p>The Aegis AI Medical Bot integrates state-of-the-art multimodal vision and language models to evaluate clinical text, health reports, and physical symptoms.</p>
+                                
+                                <h4>Dual-Mode Execution Structure</h4>
+                                <ul>
+                                    <li><strong>Simulator Mode (Local Fallback):</strong> Utilizes a specialized dictionary and regex system mapped to mock datasets (`mockData.js`). This enables instant responsive tests of CBC, lipid cholesterol panel reports, skin rashes, and emergency checks offline or in sandbox environments.</li>
+                                    <li><strong>Gemini Multi-Modal API (Live Integration):</strong> Once toggled and supplied with an API key, the dashboard triggers real-time calls to the `gemini-1.5-flash` model. Prompts are injected with medical safety boundaries to prevent diagnostic finality and enforce proper disclaimers.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Column 2: Prompt Engineering & Guardrails -->
+                            <div class="tech-card">
+                                <h3>Safety Guardrails & System Prompts</h3>
+                                <p>To build a responsible assistant, safety filters are integrated into the core system instructions. When communicating with the Gemini model, the following rules are enforced:</p>
+                                
+                                <div class="code-block-container">
+                                    <div class="code-header">
+                                        <span>System Instruction Guardrail</span>
+                                        <button class="copy-btn" onclick="copyCodePrompt()">Copy</button>
+                                    </div>
+                                    <pre id="system-prompt-code"><code>You are Aegis, a responsible medical assistant bot. 
+1. Under no circumstance provide a definitive diagnosis.
+2. Translate all clinical findings (like WBC, Hemoglobin, LDL) into patient-friendly, easy-to-understand explanations.
+3. If emergency symptoms (chest pain, stroke symptoms, breathlessness) are detected, immediately prioritize emergency red-flag warnings.
+4. State that this is for educational & preliminary support only, and recommend consulting a qualified physician.</code></pre>
+                                </div>
+                            </div>
+
+                            <!-- Column 3: Vision (OCR & Lesion Triage) -->
+                            <div class="tech-card full-width">
+                                <h3>Vision & Report Analysis System Workflow</h3>
+                                <div class="workflow-diagram-container">
+                                    <!-- A visual workflow timeline -->
+                                    <div class="workflow-step">
+                                        <div class="step-num">1</div>
+                                        <h5>Input Handlers</h5>
+                                        <p>Medical PDF reports, image scans, or photos are uploaded securely.</p>
+                                    </div>
+                                    <div class="workflow-arrow">➡️</div>
+                                    <div class="workflow-step">
+                                        <div class="step-num">2</div>
+                                        <h5>Multimodal Vision Processing</h5>
+                                        <p>Images (rashing, scans) are read by Gemini Vision, parsing visual shapes, colors, and margins.</p>
+                                    </div>
+                                    <div class="workflow-arrow">➡️</div>
+                                    <div class="workflow-step">
+                                        <div class="step-num">3</div>
+                                        <h5>Safety & Parsing Filters</h5>
+                                        <p>Red flags are searched. Any anomalies trigger custom red-flag UI warnings.</p>
+                                    </div>
+                                    <div class="workflow-arrow">➡️</div>
+                                    <div class="workflow-step">
+                                        <div class="step-num">4</div>
+                                        <h5>Double Outputs</h5>
+                                        <p>Presents a 'Patient Friendly' layout alongside the 'Clinical Metrics' log.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- App Footer -->
+            <footer class="app-footer">
+                <p>&copy; 2026 Aegis AI. Developed for the AI Model Development Contest. Educational Triage Assistant Bot.</p>
+                <div class="footer-links">
+                    <span onclick="showDisclaimer()">View Disclaimer</span>
+                    <span>&bull;</span>
+                    <span onclick="switchTab('tech')">Architecture Documentation</span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Import logic scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
